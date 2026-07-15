@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlowBerry — Luxury Beauty & Lifestyle</title>
+<meta name="description" content="GlowBerry — Premium luxury beauty, skincare, fashion & lifestyle curated for the modern woman. Experience AI-powered beauty intelligence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/TextPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+<link rel="preload" as="image" href="img/slide1.jpg">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="img/glowberry-logo.png">
+</head>
+<body>
+  <!-- cursor -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+<div id="cursor-glow"></div>
+<div id="mouse-glow"></div>
+
+<!-- Aurora Background -->
+<div class="aurora-bg">
+  <div class="aurora-orb aurora-orb-1"></div>
+  <div class="aurora-orb aurora-orb-2"></div>
+  <div class="aurora-orb aurora-orb-3"></div>
+</div>
+
+<!-- Loading Screen -->
+<div id="loading-screen">
+  <div class="loader-particles" id="loader-particles"></div>
+  <div class="loader-logo">GlowBerry</div>
+  <div class="loader-sub">✦ Luxury Beauty Intelligence ✦</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+  <div class="loader-percent" id="loader-percent">0%</div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- Cart Overlay -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+
+<!-- Wishlist Overlay -->
+<div class="cart-overlay" id="wishlist-overlay" onclick="closeWishlistPanel()"></div>
+
+<!-- ═══ WISHLIST PANEL ═══ -->
+<div id="wishlist-panel">
+  <div class="wishlist-header">
+    <div class="wishlist-title">❤️ Wishlist <span id="wl-badge" style="font-size:0.875rem;color:var(--accent);font-weight:400;font-family:'Inter',sans-serif"></span></div>
+    <div class="wishlist-close" onclick="closeWishlistPanel()">✕</div>
+  </div>
+  <div class="wishlist-items" id="wishlist-items">
+    <div class="empty-wishlist">
+      <div class="empty-wishlist-icon">💝</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:600;color:var(--text-primary)">Nothing saved yet</div>
+      <div style="color:var(--text-muted);font-size:0.875rem">Tap 🤍 on any product to save it here</div>
+      <button class="btn-primary" onclick="closeWishlistPanel();document.getElementById('trending').scrollIntoView({behavior:'smooth'})"><span>Browse Products →</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COMPARE BAR ═══ -->
+<div id="compare-bar">
+  <div class="compare-bar-title">⚖️ Compare</div>
+  <div class="compare-items-row" id="compare-items-row"></div>
+  <div class="compare-actions">
+  <button class="btn-primary" onclick="openCompareModal()" id="compare-btn">
+    <span>Compare Now</span>
+  </button>
+
+  <button class="btn-ghost" onclick="clearCompare()">
+    Clear
+  </button>
+</div>
+</div>
+
+<!-- ═══ COMPARE MODAL ═══ -->
+<div id="compare-modal">
+  <div class="modal-overlay" onclick="closeCompareModal()"></div>
+  <div class="compare-modal-content">
+    <div class="modal-close" onclick="closeCompareModal()" style="position:absolute;top:1.25rem;right:1.25rem;width:36px;height:36px;border-radius:50%;background:var(--glass);border:1px solid var(--glass-border);color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.3s;font-size:1.1rem;z-index:2">✕</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--text-primary);margin-bottom:1.5rem">Product Comparison</h2>
+    <div id="compare-table-wrap"></div>
+  </div>
+</div>
+
+<!-- ═══ ENHANCED SEARCH MODAL ═══ -->
+<div id="search-modal">
+  <div class="search-input-wrap">
+    <span style="font-size:1.1rem;color:var(--text-muted)">🔍</span>
+    <input type="text" id="search-field" placeholder="Search beauty, skincare, fashion..." oninput="handleSearchLive(this.value)" onkeydown="if(event.key==='Enter')commitSearch()">
+    <button onclick="openVoiceSearch()" style="background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text-muted);transition:color 0.2s" title="Voice search">🎙️</button>
+    <button class="btn-ghost" onclick="closeSearch()" style="padding:0.5rem 0.85rem;font-size:0.8rem">✕</button>
+  </div>
+  <div id="search-dynamic-area">
+    <div class="search-section-label">🔥 Trending Searches</div>
+    <div class="search-suggestions" id="search-suggestions">
+      <div class="search-chip" onclick="setSearch('Vitamin C Serum')">Vitamin C Serum</div>
+      <div class="search-chip" onclick="setSearch('Lipstick')">Lipstick</div>
+      <div class="search-chip" onclick="setSearch('Perfume')">Perfume</div>
+      <div class="search-chip" onclick="setSearch('Moisturizer')">Moisturizer</div>
+      <div class="search-chip" onclick="setSearch('Handbag')">Handbag</div>
+      <div class="search-chip" onclick="setSearch('Foundation')">Foundation</div>
+      <div class="search-chip" onclick="setSearch('Eye Cream')">Eye Cream</div>
+    </div>
+    <div id="search-recent-wrap" style="display:none">
+      <div class="search-section-label">🕐 Recent Searches</div>
+      <div id="search-recent-chips" class="search-suggestions"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu">
+  <span class="mobile-menu-close" onclick="closeMobileMenu()">✕</span>
+  <a class="mobile-menu-link" href="#categories" onclick="closeMobileMenu()">Shop</a>
+  <a class="mobile-menu-link" href="#trending" onclick="closeMobileMenu()">Trending</a>
+  <a class="mobile-menu-link" href="#ai-section" onclick="closeMobileMenu()">AI Stylist</a>
+  <a class="mobile-menu-link" href="virtual-tryon.html">✨ Try-On</a>
+  <a class="mobile-menu-link" href="#flash-sale" onclick="closeMobileMenu()">Deals</a>
+  <a class="mobile-menu-link" onclick="openAuth();closeMobileMenu()">Sign In</a>
+  <div class="mobile-menu-quick-actions">
+    <div class="mobile-quick-btn" onclick="openSearch();closeMobileMenu()" title="Search">🔍<span>Search</span></div>
+    <div class="mobile-quick-btn" onclick="toggleWishlist();closeMobileMenu()" title="Wishlist">🤍<span>Wishlist</span></div>
+    <div class="mobile-quick-btn" onclick="toggleTheme()" title="Toggle theme">🌗<span>Theme</span></div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <img src="img/glowberry-logo.png" alt="GlowBerry Logo" class="logo-img">
+    <span class="logo-text">GlowBerry</span>
+</a>
+ 
+  <div class="nav-links">
+    <a href="#categories">Shop</a>
+    <a href="#trending">Trending</a>
+    <a href="#ai-section">AI Stylist</a>
+    <a href="virtual-tryon.html">✨ Try-On</a>
+    <a href="#flash-sale">Deals</a>
+    <a href="#admin-btn" onclick="toggleAdmin(event)">Dashboard</a>
+  </div>
+  <div class="nav-actions">
+    <div class="theme-toggle nav-theme-toggle" onclick="toggleTheme()" title="Toggle theme"></div>
+    <div class="nav-icon-btn nav-search-btn" onclick="openSearch()" title="Search">🔍</div>
+    <div class="nav-icon-btn nav-wishlist-btn" onclick="toggleWishlist()" title="Wishlist">
+      🤍<span class="nav-badge" id="wishlist-count">0</span>
+    </div>
+    <div class="nav-icon-btn" onclick="openCart()" title="Cart">
+      🛍️<span class="nav-badge" id="cart-count">0</span>
+    </div>
+    <div id="hamburger" onclick="openMobileMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ HERO SECTION ═══ -->
+<section id="hero">
+  <div class="hero-slides" id="hero-slides">
+    <div class="hero-slide active" style="background-image:url('img/slide1.jpg')"></div>
+    <div class="hero-slide" data-bg="img/slide2.jpg"></div>
+    <div class="hero-slide" data-bg="img/slide3.jpg"></div>
+    <div class="hero-slide" data-bg="img/slide4.jpg"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="hero-badge-dot"></span>✦ New Spring Collection 2025</div>
+    <h1 class="hero-title" id="hero-title">
+      Discover Your<br><span class="gradient-text" id="hero-gradient-text">Radiant Self</span>
+    </h1>
+    <p class="hero-subtitle">AI-powered luxury beauty & lifestyle, curated for the modern woman. Experience skincare that understands you.</p>
+    <div class="hero-cta-group">
+      <button class="btn-primary" onclick="document.getElementById('trending').scrollIntoView({behavior:'smooth'})"><span>✦ Shop Now</span></button>
+      <button class="btn-ghost" onclick="document.getElementById('ai-section').scrollIntoView({behavior:'smooth'})">✨ Meet AI Stylist</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num" data-count="2">2M+</div>
+      <div class="hero-stat-label">Happy Customers</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">4.9★</div>
+      <div class="hero-stat-label">Avg. Rating</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">50K+</div>
+      <div class="hero-stat-label">Products</div>
+    </div>
+  </div>
+  <div class="hero-slides-nav" id="hero-dots">
+    <div class="hero-dot active" onclick="goToSlide(0)"></div>
+    <div class="hero-dot" onclick="goToSlide(1)"></div>
+    <div class="hero-dot" onclick="goToSlide(2)"></div>
+    <div class="hero-dot" onclick="goToSlide(3)"></div>
+  </div>
+ <!--<div class="scroll-indicator">
+    <div class="scroll-mouse"></div>
+    <span style="color:rgba(255,255,255,0.3);font-size:0.7rem;letter-spacing:0.1em">SCROLL</span>
+  </div>-->
+</section>
+
+<!-- ── SECTION HEADING: Announcements ── -->
+<div style="text-align:center;padding:2.5rem max(1.5rem,6vw) 0.75rem;position:relative;z-index:1">
+  <div style="display:inline-flex;align-items:center;gap:1rem;color:var(--text-muted);font-size:0.7rem;font-weight:600;letter-spacing:0.25em;text-transform:uppercase">
+    <span style="display:block;width:40px;height:1px;background:linear-gradient(90deg,transparent,var(--glass-border))"></span>
+    ✦ Latest Updates
+    <span style="display:block;width:40px;height:1px;background:linear-gradient(270deg,transparent,var(--glass-border))"></span>
+  </div>
+</div>
+
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+
+    <span class="marquee-item">✦ Free Luxury Shipping Above ₹999 <span class="marquee-dot"></span></span>
+
+    <span class="marquee-item">✦ AI-Powered Beauty Recommendations <span class="marquee-dot"></span></span>
+
+    <span class="marquee-item">✦ 100% Authentic Premium Brands <span class="marquee-dot"></span></span>
+
+    <span class="marquee-item">✦ Exclusive Member Rewards & Perks <span class="marquee-dot"></span></span>
+
+    <span class="marquee-item">✦ Luxury Gift Packaging Available <span class="marquee-dot"></span></span>
+
+    <span class="marquee-item">✦ New Curated Collections Every Week <span class="marquee-dot"></span></span>
+
+    <span class="marquee-item">✦ Personalized AI Stylist Experience <span class="marquee-dot"></span></span>
+
+    <span class="marquee-item">✦ Easy Returns & Secure Checkout <span class="marquee-dot"></span></span>
+
+  </div>
+</div>
+
+<!-- ═══ CATEGORIES ═══ -->
+<section id="categories" class="section-pad" style="padding-bottom:2rem">
+
+<!-- ── SECTION HEADING: Shop by Category ── -->
+<div style="text-align:center;margin-bottom:0.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;padding:0.35rem 1.2rem;border-radius:99px;border:1px solid rgba(124,58,237,0.25);background:rgba(124,58,237,0.07);color:var(--primary-light);font-size:0.7rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;margin-bottom:0.85rem">
+    <span style="width:5px;height:5px;border-radius:50%;background:var(--primary-light);display:inline-block"></span>
+    Shop by Category
+    <span style="width:5px;height:5px;border-radius:50%;background:var(--primary-light);display:inline-block"></span>
+  </div>
+</div>
+
+<!-- <div class="section-header">
+  <div class="section-eyebrow">✦ THE GLOWBERRY JOURNAL</div>
+  <h2 class="section-title">Curated Luxury Looks</h2>
+  <p class="section-sub">Explore beauty, fashion and fragrance stories curated by our editors.</p>
+</div> -->
+
+<div class="categories-grid">
+
+    <!-- SKINCARE -->
+    <div class="cat-card skincare" onclick="filterCategory('Skincare')">
+      <img src="img/skincare-glow.jpg" alt="Skincare" class="cat-card-img" loading="lazy" decoding="async">
+      <div class="cat-card-overlay">
+        <div class="cat-label">Luxury Essentials</div>
+        <div class="cat-title">Skincare</div>
+        <div class="cat-count">Radiance Collection</div>
+      </div>
+      <div class="cat-arrow">→</div>
+    </div>
+
+    <!-- FASHION -->
+    <div class="cat-card fashion" onclick="filterCategory('Fashion')">
+      <img src="img/clothes-glow.jpg" alt="Fashion" class="cat-card-img" loading="lazy" decoding="async">
+      <div class="cat-card-overlay">
+        <div class="cat-label">New Season</div>
+        <div class="cat-title">Fashion</div>
+        <div class="cat-count">Editor's Selection</div>
+      </div>
+      <div class="cat-arrow">→</div>
+    </div>
+
+    <!-- MAKEUP -->
+    <div class="cat-card makeup" onclick="filterCategory('Makeup')">
+      <img src="img/makeup-glow.jpg" alt="Makeup" class="cat-card-img" loading="lazy" decoding="async">
+      <div class="cat-card-overlay">
+        <div class="cat-label">Top Picks</div>
+        <div class="cat-title">Makeup</div>
+        <div class="cat-count">Beauty Favorites</div>
+      </div>
+      <div class="cat-arrow">→</div>
+    </div>
+
+    <!-- FRAGRANCE -->
+    <div class="cat-card fragrance" onclick="filterCategory('Fragrance')">
+      <img src="img/perfume-glow.jpg" alt="Fragrance" class="cat-card-img" loading="lazy" decoding="async">
+      <div class="cat-card-overlay">
+        <div class="cat-label">Signature Luxury</div>
+        <div class="cat-title">Fragrance</div>
+        <div class="cat-count">Timeless Scents</div>
+      </div>
+      <div class="cat-arrow">→</div>
+    </div>
+
+</div>
+
+  <div class="gallery-meta">
+    <span>✦ 120+ Curated Looks</span>
+    <span>✦ Weekly Style Drops</span>
+    <span>✦ Beauty • Fashion • Fragrance</span>
+  </div>
+</section>
+<!-- ═══ FLASH SALE ═══ -->
+<section id="flash-sale" class="section-pad">
+
+<!-- ── SECTION HEADING: Flash Sale ── -->
+<div style="text-align:center;margin-bottom:2rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(236,72,153,0.5))"></span>
+    ⚡ Flash Sale
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,rgba(236,72,153,0.5))"></span>
+  </div>
+</div>
+
+  <div class="flash-header">
+    <div class="flash-title-wrap">
+      <span class="flash-icon">⚡</span>
+      <div>
+        <div class="section-eyebrow" style="margin-bottom:0.25rem">Limited Time</div>
+        <h2 class="section-title" style="font-size:2rem">Limited Edition Picks</h2>
+      </div>
+    </div>
+    <div class="countdown">
+      <div class="countdown-unit"><div class="countdown-num" id="cd-h">08</div><div class="countdown-label">Hours</div></div>
+      <div class="countdown-sep">:</div>
+      <div class="countdown-unit"><div class="countdown-num" id="cd-m">34</div><div class="countdown-label">Mins</div></div>
+      <div class="countdown-sep">:</div>
+      <div class="countdown-unit"><div class="countdown-num" id="cd-s">59</div><div class="countdown-label">Secs</div></div>
+    </div>
+  </div>
+  <div class="products-grid" id="flash-products"></div>
+</section>
+
+<!-- ═══ TRENDING ═══ -->
+<section id="trending" class="section-pad">
+
+<!-- ── SECTION HEADING: Trending ── -->
+<div style="text-align:center;margin-bottom:0.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,var(--glass-border))"></span>
+    🔥 Trending Now
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,var(--glass-border))"></span>
+  </div>
+</div>
+
+  <div class="section-header">
+    <div class="section-eyebrow">🔥 Hot Right Now</div>
+    <h2 class="section-title">Trending Products</h2>
+    <p class="section-sub">What the world is loving this season</p>
+  </div>
+  <!-- Filters -->
+  <!-- <div style="display:flex;gap:0.50rem;justify-content:center;flex-wrap:wrap;margin-bottom:2.5rem;max-width:1400px;margin-left:auto;margin-right:auto" id="filter-row">
+    <button class="btn-primary filter-btn active-filter" data-cat="All" onclick="filterProducts('All',this)" style="padding:0.45rem 1.2rem"><span>All</span></button>
+    <button class="btn-ghost filter-btn" data-cat="Skincare" onclick="filterProducts('Skincare',this)">Skincare</button>
+    <button class="btn-ghost filter-btn" data-cat="Makeup" onclick="filterProducts('Makeup',this)">Makeup</button>
+    <button class="btn-ghost filter-btn" data-cat="Fragrance" onclick="filterProducts('Fragrance',this)">Fragrance</button>
+    <button class="btn-ghost filter-btn" data-cat="Bags" onclick="filterProducts('Bags',this)">Bags</button>
+    <button class="btn-ghost filter-btn" data-cat="Fashion" onclick="filterProducts('Fashion',this)">Fashion</button>
+  </div> -->
+  <!-- Sort -->
+  <div style="display:flex;justify-content:space-between;align-items:center;max-width:1400px;margin:0 auto 1.5rem;flex-wrap:wrap;gap:1rem">
+    <div style="color:var(--text-muted);font-size:0.85rem" id="product-count-label">Showing 12 products</div>
+
+
+  <div class="sort-dropdown">
+    <button class="sort-btn" onclick="toggleSortMenu()">
+      <span id="selected-sort">Most Popular</span>
+      <span class="sort-arrow">
+  <i class="fas fa-sliders-h"></i>
+</span>
+    </button>
+
+    <div class="sort-menu" id="sort-menu">
+
+      <div class="sort-option"
+           onclick="selectSort('popular','Most Popular')">
+        Most Popular
+      </div>
+
+      <div class="sort-option"
+           onclick="selectSort('price-asc','Price: Low to High')">
+        Price: Low to High
+      </div>
+
+      <div class="sort-option"
+           onclick="selectSort('price-desc','Price: High to Low')">
+        Price: High to Low
+      </div>
+
+      <div class="sort-option"
+           onclick="selectSort('rating','Top Rated')">
+        Top Rated
+      </div>
+
+      <div class="sort-option"
+           onclick="selectSort('newest','Newest First')">
+        Newest First
+      </div>
+
+    </div>
+  </div>
+
+</div>
+  <div class="products-grid" id="products-grid"></div>
+  <div style="text-align:center;margin-top:3rem">
+    <button class="btn-ghost" onclick="loadMore()">Load More Products ↓</button>
+  </div>
+</section>
+
+
+<!-- ═══ AI SECTION ═══ -->
+<section id="ai-section" class="section-pad">
+
+<!-- ── SECTION HEADING: AI Beauty Intelligence ── -->
+<div style="text-align:center;margin-bottom:0.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(99,102,241,0.5))"></span>
+    🤖 AI Beauty Intelligence
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,rgba(99,102,241,0.5))"></span>
+  </div>
+</div>
+
+  <div class="section-header reveal">
+    <div class="section-eyebrow">🤖 Powered by AI</div>
+    <h2 class="section-title">Your Personal Beauty Intelligence</h2>
+    <p class="section-sub">AI-driven recommendations personalized just for you</p>
+  </div>
+  <div class="ai-grid reveal">
+    <div class="ai-feature-list">
+      <div class="ai-feature-item" onclick="sendAIMessage('What skincare routine do you recommend for me?')">
+        <div class="ai-feature-icon">🧴</div>
+        <div class="ai-feature-text">
+          <h4>AI Skincare Analyzer</h4>
+          <p>Get personalized skincare routine based on your skin type, concerns, and goals.</p>
+        </div>
+      </div>
+      <div class="ai-feature-item" onclick="sendAIMessage('Style me for a dinner date tonight!')">
+        <div class="ai-feature-icon">👗</div>
+        <div class="ai-feature-text">
+          <h4>AI Fashion Stylist</h4>
+          <p>Outfit recommendations for any occasion, personalized to your taste.</p>
+        </div>
+      </div>
+      <div class="ai-feature-item" onclick="sendAIMessage('What makeup products suit my skin tone?')">
+        <div class="ai-feature-icon">💄</div>
+        <div class="ai-feature-text">
+          <h4>AI Beauty Advisor</h4>
+          <p>Smart makeup recommendations matching your skin tone and preferences.</p>
+        </div>
+      </div>
+      <div class="ai-feature-item" onclick="sendAIMessage('I feel romantic today. What fragrance suits me?')">
+        <div class="ai-feature-icon">🌸</div>
+        <div class="ai-feature-text">
+          <h4>Mood-Based Styling</h4>
+          <p>Tell us your mood and get curated product suggestions that match your energy.</p>
+        </div>
+      </div>
+      <div class="ai-feature-item" onclick="openVoiceSearch()">
+        <div class="ai-feature-icon">🎙️</div>
+        <div class="ai-feature-text">
+          <h4>Voice Search</h4>
+          <p>Speak to search — find exactly what you want hands-free with AI voice recognition.</p>
+        </div>
+      </div>
+    </div>
+    <div class="ai-visual">
+      
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--glass-border)">
+        <div class="ai-avatar" style="width:40px;height:40px;font-size:1.1rem">✨</div>
+        <div>
+          <div style="font-weight:600;font-size:0.9rem">GlowBerry AI</div>
+          <div style="color:#10B981;font-size:0.72rem;display:flex;align-items:center;gap:0.3rem"><span style="width:6px;height:6px;background:#10B981;border-radius:50%;display:inline-block;animation:pulse 2s infinite"></span> Online — here to help</div>
+        </div>
+      </div>
+      <div class="ai-chat" id="ai-chat">
+        <div class="ai-msg">
+          <div class="ai-avatar">✨</div>
+          <div class="ai-bubble bot">Hey gorgeous! 👋 I'm your personal AI Beauty Advisor. Tell me your skin type, concerns, or mood — and I'll find the perfect products for you!</div>
+        </div>
+      </div>
+      <div class="ai-input-row" style="margin-top:1.25rem">
+        <input class="ai-input" id="ai-input" placeholder="Ask me anything about beauty..." onkeydown="if(event.key==='Enter')sendAI()">
+        <button class="ai-send-btn" onclick="sendAI()">→</button>
+      </div>
+      <div class="ai-chip-row">
+    <div class="search-chip" onclick="sendAIMessage('Best vitamin C serum?')">Best Vit C?</div>
+    <div class="search-chip" onclick="sendAIMessage('Oily skin routine')">Oily Skin</div>
+    <div class="search-chip" onclick="sendAIMessage('Anti-aging products')">Anti-aging</div>
+    <div class="search-chip" onclick="sendAIMessage('Date night look')">Date Night</div>
+</div>
+      <a href="virtual-tryon.html" style="text-decoration:none">
+        <div style="margin-top:1rem;padding:0.9rem 1.1rem;border-radius:16px;background:linear-gradient(135deg,rgba(124,58,237,0.18),rgba(236,72,153,0.15));border:1px solid rgba(236,72,153,0.25);display:flex;align-items:center;gap:0.75rem;cursor:pointer;transition:transform 0.3s var(--spring)" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+          <div style="font-size:1.4rem">🪞</div>
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:0.85rem;color:var(--text-primary)">Try It On — AI Virtual Try-On</div>
+            <div style="font-size:0.75rem;color:var(--text-secondary)">Preview lipstick, sunglasses & more on your selfie</div>
+          </div>
+          <div style="color:var(--accent)">→</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ COUNTERS ═══ -->
+<section class="section-pad" style="padding-top:3rem;padding-bottom:3rem">
+
+<!-- ── SECTION HEADING: Our Numbers ── -->
+<div style="text-align:center;margin-bottom:2rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:40px;height:1px;background:linear-gradient(90deg,transparent,var(--glass-border))"></span>
+    ✦ Our Numbers
+    <span style="display:block;width:40px;height:1px;background:linear-gradient(270deg,transparent,var(--glass-border))"></span>
+  </div>
+</div>
+
+  <div class="counter-section reveal">
+    <div class="counter-item">
+      <div class="counter-num" data-target="2000000" data-suffix="M+">0</div>
+      <div class="counter-label">Happy Customers</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" data-target="50000" data-suffix="K+">0</div>
+      <div class="counter-label">Products Listed</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" data-target="98" data-suffix="%">0</div>
+      <div class="counter-label">Satisfaction Rate</div>
+    </div>
+    <div class="counter-item">
+      <div class="counter-num" data-target="4" data-suffix="+ Cities">0</div>
+      <div class="counter-label">Cities Delivered</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ INSTAGRAM / BENTO GALLERY ═══ -->
+<section id="gallery" class="section-pad" style="padding-top:5rem">
+
+<!-- ── SECTION HEADING: The Journal ── -->
+<div style="text-align:center;margin-bottom:0.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(236,72,153,0.4))"></span>
+    ✦ The Glowberry Journal
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,rgba(236,72,153,0.4))"></span>
+  </div>
+</div>
+
+<div class="section-header reveal">
+  <!-- <div class="section-eyebrow">✦ THE GLOWBERRY JOURNAL</div> -->
+  <h2 class="section-title">Curated Luxury Looks</h2>
+  <p class="section-sub">
+    Explore beauty, fashion and fragrance stories curated by our editors.
+  </p>
+</div>
+
+<!-- Aesthetic Bento Grid — improved layout -->
+<div class="bento-grid reveal">
+
+  <!-- Card 1: HERO — tall+wide, left anchor -->
+  <div class="bento-card card-1">
+    <img class="bento-img" src="img/bento-glow.jpg" alt="Radiant Muse" loading="lazy" decoding="async">
+    <div class="bento-overlay">
+      <div class="bento-badge" style="background:rgba(245,158,11,.18);border-color:rgba(245,158,11,.35);color:#FCD34D">EDITOR'S PICK</div>
+      <div class="bento-title">Radiant Muse</div>
+      <div class="bento-sub">Shop the collection →</div>
+    </div>
+  </div>
+
+  <!-- Card 2: SKINCARE — wide top -->
+  <div class="bento-card card-2">    <img class="bento-img" src="img/bento-glow2.jpg" alt="The Glow Ritual" loading="lazy" decoding="async">
+    <div class="bento-overlay">
+      <div class="bento-badge">SKINCARE</div>
+      <div class="bento-title" style="font-size:1.3rem">The Glow Ritual</div>
+      <div class="bento-sub">Luxury essentials →</div>
+    </div>
+  </div>
+
+  <!-- Card 3: BEAUTY — top right -->
+  <div class="bento-card card-3">    <img class="bento-img" src="img/bento-glow3.jpg" alt="Velvet Beauty" loading="lazy" decoding="async">
+    <div class="bento-overlay">
+      <div class="bento-badge">BEAUTY EDIT</div>
+      <div class="bento-title" style="font-size:1.3rem">Velvet Beauty</div>
+      <div class="bento-sub">Discover the look →</div>
+    </div>
+  </div>
+
+  <!-- Card 4: FASHION — mid right tall -->
+  <div class="bento-card card-4">
+    <img class="bento-img" src="img/bento-glow4.jpg" alt="Power Dressing" loading="lazy" decoding="async">
+    <div class="bento-overlay">
+      <div class="bento-badge">NEW SEASON</div>
+      <div class="bento-title">Power Dressing</div>
+      <div class="bento-sub">Tailored elegance →</div>
+    </div>
+  </div>
+
+  <!-- Card 5: BAGS — mid left -->
+ <div class="bento-card card-5">    <img class="bento-img" src="img/bento-glow5.jpg" alt="The Bag Edit" loading="lazy" decoding="async">
+    <div class="bento-overlay">
+      <div class="bento-badge">STYLE REPORT</div>
+      <div class="bento-title" style="font-size:1.1rem">The Bag Edit</div>
+      <div class="bento-sub">Accessories →</div>
+    </div>
+  </div>
+
+  <!-- Card 6: LUXURY — mid center -->
+ <div class="bento-card card-6">    <img class="bento-img" src="img/bento-glow6.jpg" alt="Noir Elegance" loading="lazy" decoding="async">
+    <div class="bento-overlay">
+      <div class="bento-badge">LUXURY EDIT</div>
+      <div class="bento-title" style="font-size:1.1rem">Noir Elegance</div>
+      <div class="bento-sub">Timeless →</div>
+    </div>
+  </div>
+
+  <!-- Card 7: LIPS — bottom mid wide -->
+ <div class="bento-card card-7">
+    <img class="bento-img" src="img/bento-glow7.jpg" alt="The Lip Atelier" loading="lazy" decoding="async">
+    <div class="bento-overlay">
+      <div class="bento-badge">MAKEUP</div>
+      <div class="bento-title" style="font-size:1.3rem">The Lip Atelier</div>
+      <div class="bento-sub">Signature shades →</div>
+    </div>
+  </div>
+
+  <!-- Card 8: FRAGRANCE — bottom right wide -->
+  <div class="bento-card card-8">    <img class="bento-img" src="img/bento-glow8.jpg" alt="Maison de Parfum" loading="lazy" decoding="async">
+    <div class="bento-overlay">
+      <div class="bento-badge">FRAGRANCE</div>
+      <div class="bento-title" style="font-size:1.3rem">Maison de Parfum</div>
+      <div class="bento-sub">Explore scent stories →</div>
+    </div>
+  </div>
+
+  <!-- Card 9 filler: bottom left span -->
+  <div class="bento-card card-9">    <div style="text-align:center">
+      <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:#fff;margin-bottom:0.3rem">120+ Curated Looks</div>
+      <div style="color:rgba(255,255,255,.55);font-size:0.8rem;letter-spacing:0.1em">✦ Styled by Our Editors</div>
+    </div>
+    <div style="width:1px;height:50px;background:var(--glass-border)"></div>
+    <div style="text-align:center">
+      <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:#fff;margin-bottom:0.3rem">Weekly Style Drops</div>
+      <div style="color:rgba(255,255,255,.55);font-size:0.8rem;letter-spacing:0.1em">✦ Fresh Every Monday</div>
+    </div>
+    <div style="width:1px;height:50px;background:var(--glass-border)"></div>
+    <div style="text-align:center">
+      <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:#fff;margin-bottom:0.3rem">Beauty · Fashion · Fragrance</div>
+      <div style="color:rgba(255,255,255,.55);font-size:0.8rem;letter-spacing:0.1em">✦ All in One Place</div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ═══ AI QUIZ ═══ -->
+<section class="section-pad" style="background:linear-gradient(135deg,rgba(124,58,237,0.08),rgba(236,72,153,0.06))">
+
+<!-- ── SECTION HEADING: Skin Quiz ── -->
+<div style="text-align:center;margin-bottom:0.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,0.5))"></span>
+    💄 Beauty Quiz
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,rgba(124,58,237,0.5))"></span>
+  </div>
+</div>
+
+  <div class="section-header reveal">
+    <div class="section-eyebrow">💄 Personalization</div>
+    <h2 class="section-title">Take the Beauty Quiz</h2>
+    <p class="section-sub">Answer 4 quick questions and get a personalized morning &amp; night skincare routine</p>
+  </div>
+  <div class="quiz-container reveal" id="quiz-container">
+    <div class="quiz-progress"><div class="quiz-progress-fill" id="quiz-progress" style="width:0%"></div></div>
+    <div id="quiz-content" class="quiz-step-in">
+      <div class="quiz-question" id="quiz-q">What's your skin type?</div>
+      <div class="quiz-options" id="quiz-opts">
+        <div class="quiz-option" onclick="answerQuiz('Oily',this)"><span class="quiz-opt-icon">💧</span>Oily — I shine by afternoon</div>
+        <div class="quiz-option" onclick="answerQuiz('Dry',this)"><span class="quiz-opt-icon">🏜️</span>Dry — I feel tight and flaky</div>
+        <div class="quiz-option" onclick="answerQuiz('Combination',this)"><span class="quiz-opt-icon">✨</span>Combination — T-zone oily, cheeks dry</div>
+        <div class="quiz-option" onclick="answerQuiz('Normal',this)"><span class="quiz-opt-icon">🌸</span>Normal — Pretty balanced</div>
+        <div class="quiz-option" onclick="answerQuiz('Sensitive',this)"><span class="quiz-opt-icon">🌿</span>Sensitive — Easily reacts</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section class="section-pad">
+
+<!-- ── SECTION HEADING: Testimonials ── -->
+<div style="text-align:center;margin-bottom:0.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(236,72,153,0.4))"></span>
+    💬 Customer Reviews
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,rgba(236,72,153,0.4))"></span>
+  </div>
+</div>
+
+  <div class="section-header reveal">
+    <div class="section-eyebrow">💬 Customer Love</div>
+    <h2 class="section-title">What They're Saying</h2>
+  </div>
+  <div class="testimonials-track reveal" id="test-track">
+    <!-- JS rendered -->
+  </div>
+</section>
+
+<!-- ═══ RECENTLY VIEWED ═══ -->
+<section class="section-pad" style="padding-top:1rem">
+
+<!-- ── SECTION HEADING: Recently Viewed ── -->
+<div style="text-align:center;margin-bottom:1.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,var(--glass-border))"></span>
+    👁 Recently Viewed
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,var(--glass-border))"></span>
+  </div>
+</div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;max-width:1400px;margin-left:auto;margin-right:auto">
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--text-primary)">Recently Viewed</h3>
+    <a style="color:var(--accent);font-size:0.85rem;cursor:pointer">See All →</a>
+  </div>
+  <div class="recently-scroll" id="recently-viewed"></div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section class="section-pad" style="padding-top:2rem">
+
+<!-- ── SECTION HEADING: FAQ ── -->
+<div style="text-align:center;margin-bottom:0.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,var(--glass-border))"></span>
+    ❓ Help & FAQ
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,var(--glass-border))"></span>
+  </div>
+</div>
+
+  <div class="section-header reveal">
+    <div class="section-eyebrow">❓ Help Center</div>
+    <h2 class="section-title">Frequently Asked</h2>
+  </div>
+  <div class="faq-list reveal">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">How does GlowBerry AI skincare advisor work? <span class="faq-chevron">▾</span></div>
+      <div class="faq-a">Our AI analyzes your skin type, concerns, lifestyle, and goals to curate a personalized skincare routine. It learns from millions of data points and expert dermatologist knowledge to give you precision recommendations.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">Are all products authentic and verified? <span class="faq-chevron">▾</span></div>
+      <div class="faq-a">Yes, absolutely. Every product on GlowBerry goes through our Authenticity Shield™ verification process. We source directly from brands and authorized distributors to ensure 100% genuine products.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">What is your return and refund policy? <span class="faq-chevron">▾</span></div>
+      <div class="faq-a">We offer a hassle-free 30-day return policy. If you're unsatisfied with any product, simply initiate a return from your account dashboard and receive a full refund within 5-7 business days.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">How fast is delivery? <span class="faq-chevron">▾</span></div>
+      <div class="faq-a">Standard delivery is 2-5 business days. GlowBerry Luxe members enjoy same-day delivery in select cities and priority express shipping nationwide. Orders above ₹999 ship free.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFAQ(this)">Can I try products virtually before purchasing? <span class="faq-euphemism">▾</span></div>
+      <div class="faq-chevron" style="display:none">▾</div>
+      <div class="faq-a">Our AR Virtual Try-On feature lets you test makeup shades in real-time using your camera. Available for all lipsticks, foundations, and eyeshadows. No purchase necessary.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ NEWSLETTER ═══ -->
+<section id="newsletter" class="section-pad">
+
+<!-- ── SECTION HEADING: Newsletter ── -->
+<div style="text-align:center;margin-bottom:0.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(236,72,153,0.4))"></span>
+    📬 Newsletter
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,rgba(236,72,153,0.4))"></span>
+  </div>
+</div>
+
+  <div class="newsletter-inner reveal">
+    <div class="section-eyebrow">📬 Stay Glowing</div>
+    <h2 class="section-title">Join the Glow Club</h2>
+    <p class="section-sub" style="margin:0.75rem auto">Get exclusive drops, personalized offers, and beauty secrets from our experts.</p>
+    <div class="newsletter-form">
+      <input class="newsletter-input" type="email" placeholder="your@email.com" id="newsletter-email">
+      <button class="btn-primary" onclick="subscribeNewsletter()"><span>✦ Subscribe</span></button>
+    </div>
+    <p style="color:var(--text-muted);font-size:0.75rem;margin-top:1rem">Join 500K+ glow getters. Unsubscribe anytime.</p>
+  </div>
+</section>
+
+<!-- ═══ ADMIN DASHBOARD ═══ -->
+<section id="admin-section" class="section-pad">
+
+<!-- ── SECTION HEADING: Admin ── -->
+<div style="text-align:center;margin-bottom:0.5rem">
+  <div style="display:inline-flex;align-items:center;gap:0.75rem;color:var(--text-muted);font-size:0.68rem;font-weight:700;letter-spacing:0.22em;text-transform:uppercase">
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,0.5))"></span>
+    📊 Admin Dashboard
+    <span style="display:block;width:32px;height:1px;background:linear-gradient(270deg,transparent,rgba(124,58,237,0.5))"></span>
+  </div>
+</div>
+
+  <div class="section-header">
+    <div class="section-eyebrow">📊 Analytics</div>
+    <h2 class="section-title">Admin Dashboard</h2>
+    <p class="section-sub">Real-time business intelligence at a glance</p>
+    <button class="btn-ghost" onclick="toggleAdmin(event)" style="margin-top:1rem">✕ Close Dashboard</button>
+  </div>
+  <div class="dashboard-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(124,58,237,0.15)">💰</div>
+      <div class="stat-num">₹24.5L</div>
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-change up">▲ 18.2% this month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(16,185,129,0.15)">📦</div>
+      <div class="stat-num">8,420</div>
+      <div class="stat-label">Orders This Month</div>
+      <div class="stat-change up">▲ 12.4% vs last month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(236,72,153,0.15)">👤</div>
+      <div class="stat-num">2.1M</div>
+      <div class="stat-label">Active Users</div>
+      <div class="stat-change up">▲ 24% growth</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(245,158,11,0.15)">🔄</div>
+      <div class="stat-num">3.8%</div>
+      <div class="stat-label">Conversion Rate</div>
+      <div class="stat-change up">▲ 0.6% improvement</div>
+    </div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div><div class="chart-title">Revenue Analytics</div><div class="chart-sub">Monthly performance overview</div></div>
+        <select style="background:var(--glass);border:1px solid var(--glass-border);border-radius:8px;padding:0.35rem 0.75rem;color:var(--text-secondary);font-size:0.8rem;cursor:pointer;outline:none">
+          <option>2025</option><option>2024</option>
+        </select>
+      </div>
+      <canvas id="revenue-chart" height="240"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><div><div class="chart-title">Category Split</div><div class="chart-sub">Sales by category</div></div></div>
+      <canvas id="category-chart" height="240"></canvas>
+    </div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header"><div><div class="chart-title">User Growth</div><div class="chart-sub">Weekly active users</div></div></div>
+      <canvas id="users-chart" height="200"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><div><div class="chart-title">Top Products</div><div class="chart-sub">Best sellers this month</div></div></div>
+      <canvas id="products-chart" height="200"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <h3>GlowBerry</h3>
+      <p>Your AI-powered luxury beauty & lifestyle destination. Discover, explore, and glow with confidence.</p>
+      <div class="social-links">
+        <a class="social-link" href="#">📸</a>
+        <a class="social-link" href="#">🎵</a>
+        <a class="social-link" href="#">🐦</a>
+        <a class="social-link" href="#">📌</a>
+        <a class="social-link" href="#">▶️</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">New Arrivals</a></li>
+        <li><a href="#">Bestsellers</a></li>
+        <li><a href="#">Skincare</a></li>
+        <li><a href="#">Makeup</a></li>
+        <li><a href="#">Fragrance</a></li>
+        <li><a href="#">Fashion</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Affiliate</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Help Center</a></li>
+        <li><a href="order-tracking.html">Track Order</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 GlowBerry. Crafted with ♥ for the modern woman.</div>
+    <div class="footer-badges">
+      <span class="payment-badge">💳 Visa</span>
+      <span class="payment-badge">🟠 Mastercard</span>
+      <span class="payment-badge">📱 UPI</span>
+      <span class="payment-badge">🏦 Net Banking</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Mobile Bottom Nav -->
+<div id="mobile-nav">
+  <div class="mobile-nav-inner">
+    <div class="mobile-nav-item active" onclick="scrollToTop()">🏠<span>Home</span></div>
+    <div class="mobile-nav-item" onclick="document.getElementById('categories').scrollIntoView({behavior:'smooth'})">🗂️<span>Shop</span></div>
+    <div class="mobile-nav-item" onclick="openSearch()">🔍<span>Search</span></div>
+    <div class="mobile-nav-item" onclick="openCart()">🛍️<span>Cart</span></div>
+    <div class="mobile-nav-item" onclick="openAuth()">👤<span>Profile</span></div>
+  </div>
+</div>
+
+<!-- Floating Cart Button (Desktop) --><!--<button id="floating-cart" onclick="openCart()" title="View Cart">🛍️</button>-->
+
+<!-- ═══ CART SIDEBAR ═══ -->
+<div id="cart-sidebar">
+  <div class="cart-header">
+    <div class="cart-title">🛍️ Your Cart <span id="cart-badge" style="font-size:0.875rem;color:var(--accent);font-weight:400;font-family:'Inter',sans-serif"></span></div>
+    <div class="cart-close" onclick="closeCart()">✕</div>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="empty-cart">
+      <div class="empty-cart-icon">🛍️</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:600;color:var(--text-primary)">Your cart is empty</div>
+      <div style="color:var(--text-muted);font-size:0.875rem">Discover products you'll love</div>
+      <button class="btn-primary" onclick="closeCart();document.getElementById('trending').scrollIntoView({behavior:'smooth'})"><span>Browse Products →</span></button>
+    </div>
+  </div>
+  <div class="cart-footer" id="cart-footer">
+    <div class="shipping-bar-wrap" id="shipping-bar-wrap">
+      <div class="shipping-bar-label"><span id="shipping-msg">Add ₹500 more for free shipping!</span><span>🚚 Free at ₹999</span></div>
+      <div class="shipping-bar-track"><div class="shipping-bar-fill" id="shipping-fill" style="width:0%"></div></div>
+    </div>    <div class="cart-coupon">
+      <input class="coupon-input" placeholder="Enter coupon code" id="coupon-field">
+      <button class="btn-primary" onclick="applyCoupon()" style="padding:0.6rem 1rem;white-space:nowrap"><span>Apply</span></button>
+    </div>
+    <div class="cart-summary">
+      <div class="summary-row"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+      <div class="summary-row"><span>Shipping</span><span style="color:#10B981">Free</span></div>
+      <div class="summary-row"><span>Discount</span><span id="cart-discount" style="color:#10B981">-₹0</span></div>
+      <div class="summary-row total"><span>Total</span><span id="cart-total">₹0</span></div>
+    </div>
+    <button class="btn-primary" style="width:100%;padding:1rem;font-size:1rem;border-radius:14px" onclick="checkout()"><span>✦ Checkout Securely</span></button>
+    <button class="cart-continue-btn" onclick="continueShopping()"><span>← Continue Shopping</span></button>
+    <div style="display:flex;justify-content:center;gap:1rem;margin-top:1rem">
+      <span style="color:var(--text-muted);font-size:0.72rem">🔒 256-bit SSL</span>
+      <span style="color:var(--text-muted);font-size:0.72rem">💳 Secure Payment</span>
+      <span style="color:var(--text-muted);font-size:0.72rem">↩️ Easy Returns</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PRODUCT MODAL ═══ -->
+<div id="product-modal">
+  <div class="modal-overlay" onclick="closeProductModal()"></div>
+  <div class="modal-content" id="modal-content">
+    <div class="modal-close" onclick="closeProductModal()">✕</div>
+    <div class="modal-img-side"><img id="modal-img" class="modal-img" src="" alt=""></div>
+    <div class="modal-info-side" id="modal-info"></div>
+  </div>
+</div>
+
+<!-- ═══ AUTH MODAL ═══ -->
+<div id="auth-modal">
+  <div class="auth-overlay" onclick="closeAuth()"></div>
+  <div class="auth-content">
+    <div class="auth-logo">GlowBerry</div>
+    <div class="auth-tagline">Your luxury beauty companion awaits</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchAuthTab('login',this)">Sign In</div>
+      <div class="auth-tab" onclick="switchAuthTab('signup',this)">Create Account</div>
+    </div>
+    <div class="auth-form" id="auth-form-login">
+      <div class="form-field">
+        <input type="email" placeholder="Email address" id="login-email">
+        <span class="form-field-icon">📧</span>
+      </div>
+      <div class="form-field">
+        <input type="password" placeholder="Password" id="login-pass">
+        <span class="form-field-icon">🔒</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <label style="display:flex;align-items:center;gap:0.5rem;color:var(--text-secondary);font-size:0.82rem;cursor:pointer"><input type="checkbox" style="accent-color:var(--primary)"> Remember me</label>
+        <a style="color:var(--accent);font-size:0.82rem;cursor:pointer">Forgot password?</a>
+      </div>
+      <button class="btn-primary" style="padding:0.9rem;font-size:0.95rem;border-radius:14px" onclick="doLogin()"><span>✦ Sign In</span></button>
+      <div class="auth-divider">or continue with</div>
+      <button class="social-btn" onclick="showToast('Google auth coming soon!','info')">🔵 Continue with Google</button>
+      <button class="social-btn" onclick="showToast('Apple auth coming soon!','info')">🍎 Continue with Apple</button>
+    </div>
+    <div class="auth-form" id="auth-form-signup" style="display:none">
+      <div class="form-field">
+        <input type="text" placeholder="Full name" id="signup-name">
+        <span class="form-field-icon">👤</span>
+      </div>
+      <div class="form-field">
+        <input type="email" placeholder="Email address" id="signup-email">
+        <span class="form-field-icon">📧</span>
+      </div>
+      <div class="form-field">
+        <input type="password" placeholder="Create password" id="signup-pass">
+        <span class="form-field-icon">🔒</span>
+      </div>
+      <button class="btn-primary" style="padding:0.9rem;font-size:0.95rem;border-radius:14px" onclick="doSignup()"><span>✦ Create Account</span></button>
+      <div class="auth-divider">or</div>
+      <button class="social-btn" onclick="showToast('Google signup coming soon!','info')">🔵 Sign up with Google</button>
+      <p style="color:var(--text-muted);font-size:0.75rem;text-align:center">By creating an account, you agree to our <a style="color:var(--accent)">Terms of Service</a> & <a style="color:var(--accent)">Privacy Policy</a></p>
+    </div>
+    <div class="modal-close" onclick="closeAuth()" style="position:absolute;top:1.5rem;right:1.5rem;background:var(--glass)">✕</div>
+  </div>
+</div>
+
+
+
+<script src="script.js"></script>
+<!-- ================= QUICK VIEW MODAL (Premium) ================= -->
+
+<div id="quick-view-overlay" class="quick-view-overlay">
+
+    <div class="quick-view-modal">
+
+        <button class="quick-close" onclick="closeQuickView()">✕</button>
+
+        <div class="quick-view-scroll">
+
+            <div class="quick-left">
+
+                <div class="quick-media-badges" id="quick-media-badges"></div>
+
+                <div class="quick-zoom-wrap" id="quick-zoom-wrap">
+                    <img id="quick-image" src="" alt="Product">
+                    <div class="quick-zoom-lens" id="quick-zoom-lens"></div>
+                </div>
+
+                <button class="quick-video-trigger" id="quick-video-trigger" onclick="toggleQuickVideo()">▶ Watch Product Video</button>
+
+                <div class="quick-video-frame" id="quick-video-frame">
+                    <div class="quick-video-dummy">
+                        <div class="video-play-btn">▶</div>
+                        <span>360° Product Video Preview</span>
+                    </div>
+                </div>
+
+                <div class="quick-thumbs" id="quick-thumbs"></div>
+
+            </div>
+
+            <div class="quick-right">
+
+                <span class="quick-brand" id="quick-brand"></span>
+
+                <h2 id="quick-title"></h2>
+
+                <div class="quick-rating" id="quick-rating"></div>
+
+                <div class="quick-price" id="quick-price"></div>
+
+                <p class="quick-desc" id="quick-desc"></p>
+
+                <ul class="quick-highlights" id="quick-highlights"></ul>
+
+                <div class="quick-color">
+                    <h4>Color: <span id="quick-color-selected"></span></h4>
+                    <div id="quick-colors"></div>
+                </div>
+
+                <div class="quick-size">
+                    <h4>Select Size</h4>
+                    <div id="quick-sizes"></div>
+                </div>
+
+                <div class="quick-qty-row">
+                    <h4 style="margin:0">Quantity</h4>
+                    <div class="quick-qty">
+                        <button onclick="changeQuickQty(-1)">−</button>
+                        <span id="quick-qty-value">1</span>
+                        <button onclick="changeQuickQty(1)">+</button>
+                    </div>
+                </div>
+
+                <div class="quick-delivery-box">
+                    <div class="quick-delivery-row">
+                        <span class="quick-delivery-icon">🚚</span>
+                        <div>
+                            <strong>Estimated Delivery</strong>
+                            <p id="quick-delivery-date"></p>
+                        </div>
+                    </div>
+                    <div class="quick-badges-row">
+                        <span class="quick-mini-badge cod">✅ COD Available</span>
+                        <span class="quick-mini-badge returns">🔄 7-Day Easy Returns</span>
+                    </div>
+                </div>
+
+                <div class="quick-info">
+                    <div>🚚 Free Delivery</div>
+                    <div>🔄 Easy Returns</div>
+                    <div>🔒 Secure Checkout</div>
+                </div>
+
+                <!-- Customers Also Bought -->
+                <div class="quick-recommend">
+                    <h3>✦ Customers Also Bought</h3>
+                    <div class="quick-recommend-scroll" id="quick-recommend-scroll"></div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="quick-sticky-cart">
+            <div class="quick-sticky-price" id="quick-sticky-price"></div>
+            <button class="btn-primary quick-cart" id="quick-cart-btn">
+                <span>🛍 Add To Cart</span>
+            </button>
+            <button class="btn-ghost quick-buy" id="quick-buy-btn">
+                Buy Now
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= FLOATING MINI CART DRAWER ================= -->
+<div class="mini-cart-overlay" id="mini-cart-overlay" onclick="closeMiniCart()"></div>
+<div class="mini-cart-drawer" id="mini-cart-drawer">
+    <div class="mini-cart-header">
+        <div class="mini-cart-title">✓ Added to Cart</div>
+        <div class="mini-cart-close" onclick="closeMiniCart()">✕</div>
+    </div>
+    <div class="mini-cart-product" id="mini-cart-product"></div>
+    <div class="mini-cart-summary">
+        <div class="mini-cart-row"><span>Cart Total <span id="mini-cart-count" style="color:var(--text-muted)"></span></span><span id="mini-cart-total">₹0</span></div>
+    </div>
+    <div class="mini-cart-actions">
+        <button class="btn-primary" style="width:100%;padding:1rem;border-radius:14px" onclick="miniCartCheckout()"><span>✦ Checkout Now</span></button>
+        <button class="btn-ghost" style="width:100%;padding:0.85rem;border-radius:14px" onclick="closeMiniCart()">Continue Shopping</button>
+    </div>
+</div>
+
+<!-- ═══ FLOATING AI BEAUTY EXPERT CHATBOT ═══ -->
+<button id="gb-chat-launcher" onclick="toggleGBChat()" title="Chat with your AI Beauty Expert">
+  <span class="gb-chat-ping"></span>
+  <span class="gb-chat-badge" id="gb-chat-badge">1</span>
+  <span>💬</span>
+</button>
+
+<div id="gb-chat-panel">
+  <div class="gb-chat-head">
+    <div class="gb-chat-avatar">✨</div>
+    <div class="gb-chat-head-info">
+      <div class="gb-chat-head-name">Aria — AI Beauty Expert</div>
+      <div class="gb-chat-head-status"><span></span> Online now</div>
+    </div>
+    <button class="gb-chat-close" onclick="toggleGBChat(false)">✕</button>
+  </div>
+  <div class="gb-chat-body" id="gb-chat-body">
+    <div class="ai-msg">
+      <div class="ai-avatar">✨</div>
+      <div class="ai-bubble bot">Hi there! I'm Aria, your personal AI Beauty Expert 💖 Ask me about skincare, makeup, fragrance or styling — or tap a question below to get started.</div>
+    </div>
+    <div class="gb-suggested" id="gb-suggested">
+      <div class="gb-suggested-title">Suggested Questions</div>
+      <button class="gb-suggest-btn" onclick="gbChatSend('What skincare routine do you recommend for me?')">🧴 What skincare routine suits me?</button>
+      <button class="gb-suggest-btn" onclick="gbChatSend('What makeup products suit my skin tone?')">💄 Which makeup suits my skin tone?</button>
+      <button class="gb-suggest-btn" onclick="gbChatSend('I feel romantic today. What fragrance suits me?')">🌸 Suggest a fragrance for tonight</button>
+      <button class="gb-suggest-btn" onclick="gbChatSend('Style me for a dinner date tonight!')">👗 Style me for a dinner date</button>
+    </div>
+  </div>
+  <div class="gb-chat-foot">
+    <div class="gb-chat-input-row">
+      <input class="gb-chat-input" id="gb-chat-input" placeholder="Ask Aria anything about beauty..." onkeydown="if(event.key==='Enter')gbChatSubmit()">
+      <button class="gb-chat-send" onclick="gbChatSubmit()">→</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FLOATING BEAUTY TIP WIDGET ═══ -->
+<div id="gb-tip-widget">
+  <div class="gb-tip-head">
+    <div class="gb-tip-icon">💡</div>
+    <div class="gb-tip-label">Beauty Tip</div>
+    <button class="gb-tip-close" onclick="closeGBTip()" title="Close">✕</button>
+  </div>
+  <div class="gb-tip-text" id="gb-tip-text">Loading your daily glow-up tip…</div>
+  <div class="gb-tip-progress"><div class="gb-tip-progress-fill" id="gb-tip-progress-fill"></div></div>
+</div>
+
+</body>
+</html>

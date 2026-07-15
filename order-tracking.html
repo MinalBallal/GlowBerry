@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Your Order — GlowBerry</title>
+<meta name="description" content="Track your GlowBerry order in real time — from order placed to delivered.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="order-tracking.css">
+</head>
+<body style="cursor:auto">
+
+<!-- Aurora Background -->
+<div class="aurora-bg">
+  <div class="aurora-orb aurora-orb-1"></div>
+  <div class="aurora-orb aurora-orb-2"></div>
+  <div class="aurora-orb aurora-orb-3"></div>
+</div>
+
+<!-- Minimal header -->
+<nav class="ot-nav">
+  <a href="index.html" style="text-decoration:none;display:flex;align-items:center">
+    <span style="font-family:'Playfair Display',serif;font-weight:800;font-size:1.3rem;color:var(--text-primary)">GlowBerry</span>
+  </a>
+  <a href="index.html" class="ot-back">← Continue Shopping</a>
+</nav>
+
+<main class="ot-main">
+
+  <div class="ot-eyebrow"><span></span> 📦 Order Tracking <span></span></div>
+  <h1 class="ot-title">Track Your Order</h1>
+  <p class="ot-sub">Just placed an order? It's tracked automatically. Or enter any Order ID below to look it up.</p>
+
+  <div class="ot-lookup">
+    <input type="text" id="ot-input" placeholder="Enter Order ID (e.g. GB-2026-48213)">
+    <button onclick="trackOrder()"><span>Track Order</span></button>
+  </div>
+
+  <!-- Summary -->
+  <div class="ot-summary-card">
+    <div>
+      <div class="ot-summary-id">Order ID</div>
+      <div class="ot-summary-idval" id="ot-order-id">GB-2026-48213</div>
+      <div class="ot-summary-date" id="ot-order-date">Placed on 9 July 2026</div>
+    </div>
+    <div>
+      <span class="ot-status-pill in-transit" id="ot-status-pill"><span class="ot-status-dot"></span><span id="ot-status-text">Out for Delivery</span></span>
+    </div>
+    <div class="ot-eta">
+      <div class="ot-eta-label">Estimated Delivery</div>
+      <div class="ot-eta-date" id="ot-eta-date">Today, by 9 PM</div>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="ot-timeline-card">
+    <div class="ot-timeline" id="ot-timeline">
+      <div class="ot-timeline-vline"><div class="ot-timeline-vline-fill" id="ot-vline-fill"></div></div>
+      <div class="ot-track"><div class="ot-track-fill" id="ot-track-fill"></div></div>
+
+      <div class="ot-step" data-step="0">
+        <div class="ot-step-icon">🧾</div>
+        <div class="ot-step-label-wrap">
+          <div class="ot-step-label">Order Placed</div>
+          <div class="ot-step-time">9 Jul, 11:42 AM</div>
+        </div>
+      </div>
+      <div class="ot-step" data-step="1">
+        <div class="ot-step-icon">📦</div>
+        <div class="ot-step-label-wrap">
+          <div class="ot-step-label">Packed</div>
+          <div class="ot-step-time">9 Jul, 6:10 PM</div>
+        </div>
+      </div>
+      <div class="ot-step" data-step="2">
+        <div class="ot-step-icon">🚚</div>
+        <div class="ot-step-label-wrap">
+          <div class="ot-step-label">Shipped</div>
+          <div class="ot-step-time">10 Jul, 8:05 AM</div>
+        </div>
+      </div>
+      <div class="ot-step" data-step="3">
+        <div class="ot-step-icon">🛵</div>
+        <div class="ot-step-label-wrap">
+          <div class="ot-step-label">Out for Delivery</div>
+          <div class="ot-step-time">12 Jul, 8:30 AM</div>
+        </div>
+      </div>
+      <div class="ot-step" data-step="4">
+        <div class="ot-step-icon">🏠</div>
+        <div class="ot-step-label-wrap">
+          <div class="ot-step-label">Delivered</div>
+          <div class="ot-step-time" id="ot-delivered-time">Expected today</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Items -->
+  <div class="ot-items-card">
+    <div class="ot-items-title">Items in this Order</div>
+    <div id="ot-items-list"></div>
+    <div class="ot-totals">
+      <div>
+        <div class="ot-totals-label">Total Paid</div>
+        <div class="ot-totals-value" id="ot-total">₹0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ot-help">
+    <p>Need help with this order?</p>
+    <button class="btn-primary" onclick="alert('This is a demo — support chat is not connected.')"><span>💬 Chat with Support</span></button>
+    <button class="btn-ghost" onclick="alert('This is a demo — returns are not connected.')"><span>↩️ Request Return</span></button>
+  </div>
+
+</main>
+
+<script>
+const STEPS = ['Order Placed','Packed','Shipped','Out for Delivery','Delivered'];
+// Realistic day-spread offsets (in hours from the moment the order was placed) used
+// purely to LABEL each step with a believable date/time.
+const STEP_HOUR_OFFSETS = [0, 7, 21, 69, 80.5];
+
+// Fallback sample order — shown when the requested ID has no real record
+// (e.g. someone lands on this page directly without ever placing an order)
+const SAMPLE_ORDER = {
+  id:'GB-2026-48213',
+  placedAt:new Date('2026-07-09T11:42:00').getTime(),
+  items:[
+    { name:'Luminous Glow Vitamin C Serum', brand:'GlowBerry Labs', img:'img/pro1.jpg', qty:1, price:1299 },
+    { name:'Radiance Boost Eye Cream', brand:'GlowBerry Labs', img:'img/pro6.jpg', qty:1, price:899 },
+    { name:'Crystal Glow Setting Spray', brand:'LuxBerry', img:'img/pro8.jpg', qty:2, price:649 }
+  ]
+};
+
+// ── Storage helpers (real orders are written here by checkout() in script.js) ──
+function getOrders(){
+  try{ return JSON.parse(localStorage.getItem('gb_orders')||'{}'); }catch(e){ return {}; }
+}
+
+// ── Derive a live tracking status from elapsed time since the order was placed.
+// Compressed into minutes (instead of real days) purely so the demo system is
+// actually observable — the displayed dates/times still read like a normal order. ──
+function computeStepIndex(placedAt, fallbackId){
+  const elapsedMin = (Date.now()-placedAt)/60000;
+  if(elapsedMin<1) return 0;
+  if(elapsedMin<3) return 1;
+  if(elapsedMin<6) return 2;
+  if(elapsedMin<10) return 3;
+  return 4;
+}
+
+function formatStepTime(placedAt, stepIndex){
+  const t=new Date(placedAt + STEP_HOUR_OFFSETS[stepIndex]*3600000);
+  return t.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+', '+t.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+}
+
+function renderItems(items){
+  const wrap=document.getElementById('ot-items-list');
+  let total=0;
+  wrap.innerHTML=items.map(it=>{
+    total+=it.price*it.qty;
+    return `<div class="ot-item-row">
+      <img class="ot-item-img" src="${it.img}" alt="${it.name}" onerror="this.style.opacity=0.15">
+      <div class="ot-item-info">
+        <div class="ot-item-name">${it.name}</div>
+        <div class="ot-item-meta">${it.brand} · Qty ${it.qty}</div>
+      </div>
+      <div class="ot-item-price">₹${(it.price*it.qty).toLocaleString('en-IN')}</div>
+    </div>`;
+  }).join('');
+  return total;
+}
+
+function setEstimatedDelivery(placedAt, currentStepIndex){
+  const etaEl=document.getElementById('ot-eta-date');
+  const deliveredTimeEl=document.getElementById('ot-delivered-time');
+  const deliveredAt=new Date(placedAt + STEP_HOUR_OFFSETS[4]*3600000);
+  const opts={ day:'numeric', month:'short' };
+  if(currentStepIndex>=4){
+    etaEl.textContent='Delivered';
+    deliveredTimeEl.textContent=formatStepTime(placedAt,4);
+  } else {
+    etaEl.textContent='By '+deliveredAt.toLocaleDateString('en-IN',opts);
+    deliveredTimeEl.textContent='Expected '+deliveredAt.toLocaleDateString('en-IN',opts);
+  }
+}
+
+function renderTimeline(currentStepIndex, placedAt){
+  const steps=document.querySelectorAll('.ot-step');
+  steps.forEach((el,i)=>{
+    el.classList.remove('done','current');
+    if(i<currentStepIndex) el.classList.add('done');
+    else if(i===currentStepIndex) el.classList.add('current');
+    const timeEl=el.querySelector('.ot-step-time');
+    if(timeEl && i!=4){
+      timeEl.textContent = i<=currentStepIndex ? formatStepTime(placedAt,i) : 'Pending';
+    }
+  });
+
+  const pct = currentStepIndex<=0 ? 0 : (currentStepIndex/(STEPS.length-1))*100;
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{
+      document.getElementById('ot-track-fill').style.width=pct+'%';
+      document.getElementById('ot-vline-fill').style.height=pct+'%';
+    },150);
+  });
+
+  const pill=document.getElementById('ot-status-pill');
+  const statusText=document.getElementById('ot-status-text');
+  statusText.textContent = currentStepIndex>=4 ? 'Delivered' : STEPS[currentStepIndex];
+  pill.classList.toggle('in-transit', currentStepIndex<4);
+
+  setEstimatedDelivery(placedAt, currentStepIndex);
+}
+
+function displayOrder(order, isReal){
+  document.getElementById('ot-order-id').textContent = order.id;
+  const placedDate=new Date(order.placedAt);
+  document.getElementById('ot-order-date').textContent = 'Placed on '+placedDate.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+
+  const total = renderItems(order.items);
+  document.getElementById('ot-total').textContent = '₹'+(order.total!=null?order.total:total).toLocaleString('en-IN');
+
+  const stepIndex = computeStepIndex(order.placedAt);
+  renderTimeline(stepIndex, order.placedAt);
+}
+
+function trackOrder(){
+  const id=(document.getElementById('ot-input').value||'').trim();
+  if(!id){ showToast('Enter an order ID to track'); return; }
+
+  const orders=getOrders();
+  if(orders[id]){
+    displayOrder(orders[id], true);
+  } else if(id===SAMPLE_ORDER.id){
+    displayOrder(SAMPLE_ORDER, false);
+  } else {
+    showToast(`No order found with ID "${id}"`);
+  }
+}
+
+function showToast(msg){
+  let t=document.getElementById('ot-toast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='ot-toast';
+    t.style.cssText='position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--bg-card);border:1px solid var(--glass-border);backdrop-filter:blur(20px);padding:0.85rem 1.5rem;border-radius:14px;color:var(--text-primary);font-size:0.85rem;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,0.3);transition:opacity 0.3s';
+    document.body.appendChild(t);
+  }
+  t.textContent=msg;
+  t.style.opacity='1';
+  clearTimeout(t._hideTimer);
+  t._hideTimer=setTimeout(()=>{ t.style.opacity='0'; },2200);
+}
+
+// ── Init: look for ?order=ID in the URL first (this is how checkout() lands here) ──
+(function init(){
+  const params=new URLSearchParams(window.location.search);
+  const orderIdParam=params.get('order');
+  const orders=getOrders();
+
+  if(orderIdParam && orders[orderIdParam]){
+    document.getElementById('ot-input').value=orderIdParam;
+    displayOrder(orders[orderIdParam], true);
+    return;
+  }
+  if(orderIdParam){
+    // ID in the URL but not in storage (e.g. link shared, storage cleared) — show a clear message
+    document.getElementById('ot-input').value=orderIdParam;
+    showToast(`No saved order found for "${orderIdParam}" — showing a sample order instead`);
+    displayOrder(SAMPLE_ORDER, false);
+    return;
+  }
+  // No order in URL at all — show the sample order so the page never looks empty
+  document.getElementById('ot-input').value=SAMPLE_ORDER.id;
+  displayOrder(SAMPLE_ORDER, false);
+})();
+</script>
+
+</body>
+</html>

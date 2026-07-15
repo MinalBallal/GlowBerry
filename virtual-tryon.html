@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Virtual Try-On (Demo) — GlowBerry</title>
+<meta name="description" content="Preview lipstick, sunglasses, earrings and makeup looks on your selfie — a demo experience by GlowBerry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="virtual-tryon.css">
+<script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+<body style="cursor:auto">
+
+<!-- Aurora Background -->
+<div class="aurora-bg">
+  <div class="aurora-orb aurora-orb-1"></div>
+  <div class="aurora-orb aurora-orb-2"></div>
+  <div class="aurora-orb aurora-orb-3"></div>
+</div>
+
+<!-- Minimal header -->
+<nav class="vt-nav">
+  <a href="index.html" style="text-decoration:none;display:flex;align-items:center">
+    <span style="font-family:'Playfair Display',serif;font-weight:800;font-size:1.3rem;color:var(--text-primary)">GlowBerry</span>
+  </a>
+  <a href="index.html" class="vt-back">← Back to Shop</a>
+</nav>
+
+<main class="vt-main">
+
+  <div class="vt-eyebrow"><span></span> 🪞 Virtual Try-On <span></span></div>
+  <h1 class="vt-title">See It On You — Instantly</h1>
+  <p class="vt-sub">Upload a selfie, pick a product, and preview the look with a live before &amp; after comparison.</p>
+  <div class="vt-demo-badge"><span>🧠 Real-time face detection — runs live in your browser</span></div>
+
+  <div class="vt-layout">
+
+    <!-- ── Left: Upload + Product Selector ── -->
+    <div class="vt-panel">
+
+      <div class="vt-card vt-upload-card">
+        <div class="vt-card-title">📸 Your Photo</div>
+        <div class="vt-dropzone" id="vt-dropzone">
+          <div class="vt-dropzone-icon">📤</div>
+          <div class="vt-dropzone-title">Drag &amp; drop a selfie here</div>
+          <div class="vt-dropzone-sub">or click to browse · JPG, PNG</div>
+          <input type="file" id="vt-file-input" accept="image/*">
+        </div>
+        <div class="vt-upload-actions">
+          <button class="btn-primary" onclick="openCamera()"><span>📷 Take a Photo</span></button>
+          <button class="btn-ghost" onclick="useDemoPhoto()"><span>✨ Use Demo Photo</span></button>
+          <button class="btn-ghost" onclick="resetTryOn()"><span>↺ Reset</span></button>
+        </div>
+
+        <ul class="vt-guidelines">
+          <li><span>📸</span> Click a fresh, real-time photo — not an old screenshot or a photo of a photo</li>
+          <li><span>💡</span> Face a light source so your face is evenly lit, no strong shadows</li>
+          <li><span>🙂</span> Look straight at the camera, neutral expression, hair away from your face</li>
+          <li><span>🚫</span> No sunglasses, masks, or filters — and just one face in frame</li>
+        </ul>
+      </div>
+
+      <div class="vt-card vt-products-card">
+        <div class="vt-card-title">🛍️ Choose a Product</div>
+        <div class="vt-tabs" id="vt-tabs"></div>
+        <div class="vt-product-grid" id="vt-product-grid"></div>
+      </div>
+
+    </div>
+
+    <!-- ── Right: Preview ── -->
+    <div class="vt-panel">
+      <div class="vt-card vt-preview-card">
+        <div class="vt-preview-head">
+          <div class="vt-card-title" style="margin-bottom:0">🔍 Live Preview</div>
+          <div style="font-size:0.72rem;color:var(--text-muted)">Drag the slider to compare</div>
+        </div>
+
+        <div class="vt-preview-stage" id="vt-preview-stage">
+          <div class="vt-empty-state" id="vt-empty-state">
+            <div class="vt-empty-icon">🪞</div>
+            <p>Upload a selfie or use the demo photo, then pick a product on the left to see a simulated try-on.</p>
+          </div>
+
+          <div class="vt-compare" id="vt-compare">
+            <img class="vt-layer vt-layer-before" id="vt-img-before" src="" alt="Before">
+            <div class="vt-layer-after-wrap" id="vt-after-wrap">
+              <img class="vt-layer" id="vt-img-after" src="" alt="After">
+              <div class="vt-overlay-root" id="vt-overlay-root"></div>
+            </div>
+            <div class="vt-tag vt-tag-before">Before</div>
+            <div class="vt-tag vt-tag-after">After</div>
+            <div class="vt-slider-handle" id="vt-slider-handle">
+              <div class="vt-slider-line"></div>
+              <div class="vt-slider-grip">↔</div>
+            </div>
+            <input type="range" class="vt-slider-range" id="vt-slider-range" min="0" max="100" value="50">
+          </div>
+
+          <div class="vt-loading" id="vt-loading">
+            <div class="vt-loading-spinner"></div>
+            <div class="vt-loading-text">Simulating your try-on…</div>
+          </div>
+        </div>
+
+        <div class="vt-note">
+          <span>ℹ️</span>
+          <span>This is a portfolio demo. It uses real, on-device facial-landmark detection (face-api.js / TensorFlow.js) to find your actual lips, eyes and jawline and align each overlay to them — it's not just a fixed placeholder anymore. The overlay graphics themselves are still stylized (flat-color SVG shapes, not a photoreal render), so this isn't a production-grade AR engine — but the placement is genuinely computed from your detected face. Your photo is processed entirely in your browser and is never uploaded anywhere.</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- Camera capture modal -->
+<div class="vt-camera-modal" id="vt-camera-modal">
+  <div class="vt-camera-box">
+    <video id="vt-camera-video" autoplay playsinline muted></video>
+    <p class="vt-camera-hint">Center your face in the frame, then capture</p>
+    <div class="vt-camera-actions">
+      <button class="btn-ghost" onclick="closeCamera()"><span>✕ Cancel</span></button>
+      <button class="btn-primary" onclick="capturePhoto()"><span>📸 Capture</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="tryon.js"></script>
+</body>
+</html>
